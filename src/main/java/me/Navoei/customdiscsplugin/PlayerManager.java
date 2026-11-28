@@ -44,7 +44,9 @@ public class PlayerManager {
     CustomDiscs plugin = CustomDiscs.getInstance();
     private final Map<UUID, PlayerReference> playerMap;
     private final ExecutorService executorService;
-    private static final AudioFormat FORMAT = new AudioFormat(AudioFormat.Encoding.PCM_SIGNED, 48000F, 16, 1, 2, 48000F, false);
+    // Windowed-sinc resampling instead of the default linear interpolation, which rolls off high frequencies and adds aliasing.
+    // The "interpolation" property is read by the JDK resampler; other implementations ignore it.
+    private static final AudioFormat FORMAT = new AudioFormat(AudioFormat.Encoding.PCM_SIGNED, 48000F, 16, 1, 2, 48000F, false, Map.of("interpolation", "sinc"));
     private final Logger pluginLogger = plugin.getLogger();
 
     public PlayerManager() {
