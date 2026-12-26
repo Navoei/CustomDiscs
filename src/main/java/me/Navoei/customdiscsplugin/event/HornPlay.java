@@ -2,6 +2,7 @@ package me.Navoei.customdiscsplugin.event;
 
 import me.Navoei.customdiscsplugin.CustomDiscs;
 import me.Navoei.customdiscsplugin.PlayerManager;
+import me.Navoei.customdiscsplugin.utils.HornUtils;
 import me.Navoei.customdiscsplugin.utils.TypeChecker;
 import me.Navoei.customdiscsplugin.VoicePlugin;
 
@@ -81,6 +82,7 @@ public class HornPlay implements Listener{
 
         if (heldItem == null) return;
         if (heldItem.getType() != Material.GOAT_HORN) return;
+        HornUtils.convertHorn(heldItem);
 
         Block block = event.getClickedBlock();
         if (player.hasCooldown(Material.GOAT_HORN)) return;

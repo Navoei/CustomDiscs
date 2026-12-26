@@ -4,6 +4,7 @@ import me.Navoei.customdiscsplugin.command.CustomDiscCommand;
 import me.Navoei.customdiscsplugin.event.JukeBox;
 import me.Navoei.customdiscsplugin.event.ModelSelector;
 import me.Navoei.customdiscsplugin.event.HeadPlay;
+import me.Navoei.customdiscsplugin.event.HornConvert;
 import me.Navoei.customdiscsplugin.event.HornPlay;
 import me.Navoei.customdiscsplugin.language.Lang;
 import me.Navoei.customdiscsplugin.utils.ServerVersionChecker;
@@ -320,6 +321,7 @@ public final class CustomDiscs extends JavaPlugin {
 		}
 		if (isCustomHornEnable()) {
 			getServer().getPluginManager().registerEvents(new HornPlay(), this);
+			getServer().getPluginManager().registerEvents(new HornConvert(), this);
 		}
 
 		if (isCustomModelDataEnable()) {

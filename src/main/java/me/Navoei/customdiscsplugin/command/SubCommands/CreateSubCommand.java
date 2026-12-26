@@ -1,6 +1,7 @@
 package me.Navoei.customdiscsplugin.command.SubCommands;
 
 import me.Navoei.customdiscsplugin.CustomDiscs;
+import me.Navoei.customdiscsplugin.utils.HornUtils;
 import me.Navoei.customdiscsplugin.utils.TypeChecker;
 import me.Navoei.customdiscsplugin.language.Lang;
 
@@ -12,10 +13,8 @@ import dev.jorel.commandapi.executors.CommandArguments;
 
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.TooltipDisplay;
+import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
-import io.papermc.paper.registry.TypedKey;
-import io.papermc.paper.registry.keys.InstrumentKeys;
-import io.papermc.paper.registry.keys.SoundEventKeys;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
@@ -156,22 +155,14 @@ public class CreateSubCommand extends CommandAPICommand {
 
 			String originalInstrumentKey = null;
 			MusicInstrument currentInstrument = heldItem.getData(DataComponentTypes.INSTRUMENT);
-			if (currentInstrument instanceof org.bukkit.Keyed keyed) {
-				originalInstrumentKey = keyed.getKey().toString();
+			if (currentInstrument != null) {
+				NamespacedKey currentInstrumentKey = RegistryAccess.registryAccess().getRegistry(RegistryKey.INSTRUMENT).getKey(currentInstrument);
+				if (currentInstrumentKey != null) {
+					originalInstrumentKey = currentInstrumentKey.toString();
+				}
 			}
 
-			final TextComponent customLoreSong = Component.text().decoration(TextDecoration.ITALIC, false).content(songName).color(NamedTextColor.GRAY).build();
-			MusicInstrument customInstrument = MusicInstrument.create(builder -> {
-				builder.copyFrom(InstrumentKeys.ADMIRE_GOAT_HORN)
-						.description(customLoreSong)
-						.range(256.0f)
-						.duration(1.0f)
-						.soundEvent(TypedKey.create(
-								RegistryKey.SOUND_EVENT,
-								SoundEventKeys.INTENTIONALLY_EMPTY
-						));
-			});
-			heldItem.setData(DataComponentTypes.INSTRUMENT, customInstrument);
+			heldItem.setData(DataComponentTypes.INSTRUMENT, HornUtils.createSilentInstrument(songName));
 
 			ItemStack hornCopy = new ItemStack(player.getInventory().getItemInMainHand());
 			ItemMeta itemMeta = hornCopy.getItemMeta();

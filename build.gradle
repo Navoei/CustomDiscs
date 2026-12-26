@@ -18,6 +18,8 @@ group = maven_group
 processResources {
     def pluginVersion = providers.gradleProperty("plugin_version")
     def bukkitApiVersion = providers.gradleProperty("bukkit_api_version")
+    inputs.property("plugin_version", pluginVersion)
+    inputs.property("bukkit_api_version", bukkitApiVersion)
     filesMatching(["plugin.yml", "paper-plugin.yml"]) {
         expand "plugin_version": pluginVersion.get(),
                 "bukkit_api_version": bukkitApiVersion.get()
@@ -40,7 +42,9 @@ dependencies {
 
     implementation "io.papermc.paper:paper-api:${bukkit_version}"
     implementation "de.maxhenkel.voicechat:voicechat-api:${voicechat_api_version}"
-    shadow "dev.jorel:commandapi-paper-shade:${command_api_version}"
+    shadow("dev.jorel:commandapi-paper-shade:${command_api_version}") {
+        transitive = false
+    }
 
     compileOnly "com.github.retrooper:packetevents-spigot:2.12.1"
 }
