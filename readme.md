@@ -1,10 +1,19 @@
-# Custom Discs v6.0.4
+# Custom Discs v6.0.5
 ### For Paper, Folia and Forks (Purpur, Leaf, ...)
 ### 1.21.7 to 26.3
 
 [![GitHub Total Downloads](https://img.shields.io/github/downloads/Navoei/CustomDiscs/total?style=plastic&label=GitHub%20Downloads&color=success "Click here to download the plugin")](https://modrinth.com/plugin/customdiscs-plugin) &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; [![Modrinth Downloads](https://img.shields.io/modrinth/dt/customdiscs-plugin?style=plastic&label=Modrinth%20Downloads&color=success "Click here to download the plugin")](https://modrinth.com/plugin/customdiscs-plugin)
 
 ---
+
+## ⚠️ Last multi-version release from 1.21.7 up to 26.3
+
+Due to an API change I didn't notice earlier, this release converts existing custom Goat Horns to the new "format" needed for 26.4+.\
+The next release will drop the support for Minecraft version prior 26.4.
+
+**It's recommended to run this version on your 26.3 (or below) server before moving to 26.4+.**\
+Goat Horns are converted when a player joins your server with them (either in their inventory and/or ender chest), opens any container they are located in, picking or uses them.\
+Those not converted before the update will lose their displayed name but will still function (the next release will add a "repair function" to keep them working properly).
 
 ## ⚠️ Dependency notice — PacketEvents required
 
@@ -386,12 +395,12 @@ config-version: 3
 | **1.21.4**                         | 4.2 - [4.4](https://github.com/Navoei/CustomDiscs/releases/tag/v4.4)          | —                                                                                                 |
 | **1.21.5**                         | [4.4](https://github.com/Navoei/CustomDiscs/releases/tag/v4.4)                | —                                                                                                 |
 | **1.21.6, 1.21.7-8**               | [4.5](https://github.com/Navoei/CustomDiscs/releases/tag/v4.5)                | —                                                                                                 |
-| **1.21.7-9, 1.21.8**               | 5.0 - [6.0.4](https://modrinth.com/plugin/customdiscs-plugin/version/6.0.4)   | (only since 1.21.8) 5.1.1 - [6.0.4](https://modrinth.com/plugin/customdiscs-plugin/version/6.0.4) |
-| **1.21.9, 1.21.10**                | 5.1.2 - [6.0.4](https://modrinth.com/plugin/customdiscs-plugin/version/6.0.4) | 5.1.2 - [6.0.4](https://modrinth.com/plugin/customdiscs-plugin/version/6.0.4)                     |
-| **1.21.11**                        | 5.1.3 - [6.0.4](https://modrinth.com/plugin/customdiscs-plugin/version/6.0.4) | 5.1.3 - [6.0.4](https://modrinth.com/plugin/customdiscs-plugin/version/6.0.4)                     |
-| **26.1, 26.1.1, 26.1.2**           | 6.0.0 - [6.0.4](https://modrinth.com/plugin/customdiscs-plugin/version/6.0.4)         | 6.0.0 - [6.0.4](https://modrinth.com/plugin/customdiscs-plugin/version/6.0.4)                             |
-| **26.2**           | 6.0.0 - [6.0.4](https://modrinth.com/plugin/customdiscs-plugin/version/6.0.4)         | 6.0.0 - [6.0.4](https://modrinth.com/plugin/customdiscs-plugin/version/6.0.4)                             |
-| **26.3**           | [6.0.4](https://modrinth.com/plugin/customdiscs-plugin/version/6.0.4)         | [6.0.4](https://modrinth.com/plugin/customdiscs-plugin/version/6.0.4)                             |
+| **1.21.7-9, 1.21.8**               | 5.0 - [6.0.5](https://modrinth.com/plugin/customdiscs-plugin/version/6.0.5)   | (only since 1.21.8) 5.1.1 - [6.0.5](https://modrinth.com/plugin/customdiscs-plugin/version/6.0.5) |
+| **1.21.9, 1.21.10**                | 5.1.2 - [6.0.5](https://modrinth.com/plugin/customdiscs-plugin/version/6.0.5) | 5.1.2 - [6.0.5](https://modrinth.com/plugin/customdiscs-plugin/version/6.0.5)                     |
+| **1.21.11**                        | 5.1.3 - [6.0.5](https://modrinth.com/plugin/customdiscs-plugin/version/6.0.5) | 5.1.3 - [6.0.5](https://modrinth.com/plugin/customdiscs-plugin/version/6.0.5)                     |
+| **26.1, 26.1.1, 26.1.2**           | 6.0.0 - [6.0.5](https://modrinth.com/plugin/customdiscs-plugin/version/6.0.5)         | 6.0.0 - [6.0.5](https://modrinth.com/plugin/customdiscs-plugin/version/6.0.5)                             |
+| **26.2**           | 6.0.0 - [6.0.5](https://modrinth.com/plugin/customdiscs-plugin/version/6.0.5)         | 6.0.0 - [6.0.5](https://modrinth.com/plugin/customdiscs-plugin/version/6.0.5)                             |
+| **26.3**           | 6.0.4 - [6.0.5](https://modrinth.com/plugin/customdiscs-plugin/version/6.0.5)         | 6.0.4 - [6.0.5](https://modrinth.com/plugin/customdiscs-plugin/version/6.0.5)                             |
 
 ---
 
