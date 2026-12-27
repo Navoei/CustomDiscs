@@ -10,7 +10,6 @@ import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.TooltipDisplay;
 
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 
@@ -32,8 +31,6 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 
-import java.io.FileNotFoundException;
-import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Objects;
@@ -45,7 +42,7 @@ public class JukeBox implements Listener{
     PlayerManager playerManager = PlayerManager.instance();
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-    public void onInsert(PlayerInteractEvent event) throws IOException {
+    public void onInsert(PlayerInteractEvent event) {
 
         Player player = event.getPlayer();
         Block block = event.getClickedBlock();
@@ -84,9 +81,10 @@ public class JukeBox implements Listener{
                 assert VoicePlugin.voicechatServerApi != null;
                 playerManager.playAudio(VoicePlugin.voicechatServerApi, soundFilePath, block, songName, range);
             } else {
-                player.sendMessage(NamedTextColor.RED + "Sound file not found.");
+                plugin.getLogger().warning("Sound file not found: " + soundFileName);
+                Component textComponent = LegacyComponentSerializer.legacyAmpersand().deserialize(Lang.PREFIX.forPlayer(player) + Lang.FILE_NOT_FOUND.forPlayer(player));
+                player.sendMessage(textComponent);
                 event.setCancelled(true);
-                throw new FileNotFoundException("Sound file is missing!");
             }
         }
     }

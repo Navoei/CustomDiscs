@@ -45,7 +45,7 @@ public class CreateSubCommand extends CommandAPICommand {
 		super("create");
 		this.plugin = plugin;
 		
-		this.withFullDescription(NamedTextColor.GRAY + "Creates a custom music disc.");
+		this.withFullDescription("Creates a custom music disc.");
 		this.withUsage("/cd create <filename> \"Custom Lore\"");
 		this.withPermission("customdiscs.create");
 
@@ -196,7 +196,7 @@ public class CreateSubCommand extends CommandAPICommand {
 	}
 	
 	private int onCommandConsole(ConsoleCommandSender executor, CommandArguments arguments) {
-		executor.sendMessage(NamedTextColor.RED + "Only players can use this command : '"+arguments+"'!");
+		executor.sendMessage(Component.text("Only players can use this command : '"+arguments.fullInput()+"'!", NamedTextColor.RED));
 		return 1;
 	}
 	

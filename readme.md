@@ -1,28 +1,17 @@
-# Custom Discs v6.0.5
+# Custom Discs v6.1.0
 ### For Paper, Folia and Forks (Purpur, Leaf, ...)
-### 1.21.7 to 26.3
+### 26.4.1
 
 [![GitHub Total Downloads](https://img.shields.io/github/downloads/Navoei/CustomDiscs/total?style=plastic&label=GitHub%20Downloads&color=success "Click here to download the plugin")](https://modrinth.com/plugin/customdiscs-plugin) &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; [![Modrinth Downloads](https://img.shields.io/modrinth/dt/customdiscs-plugin?style=plastic&label=Modrinth%20Downloads&color=success "Click here to download the plugin")](https://modrinth.com/plugin/customdiscs-plugin)
 
 ---
 
-## ⚠️ Last multi-version release from 1.21.7 up to 26.3
+## ⚠️ Minimal server version support
 
-Due to an API change I didn't notice earlier, this release converts existing custom Goat Horns to the new "format" needed for 26.4+.\
-The next release will drop the support for Minecraft version prior 26.4.
-
-**It's recommended to run this version on your 26.3 (or below) server before moving to 26.4+.**\
-Goat Horns are converted when a player joins your server with them (either in their inventory and/or ender chest), opens any container they are located in, picking or uses them.\
-Those not converted before the update will lose their displayed name but will still function (the next release will add a "repair function" to keep them working properly).
-
-## ⚠️ Dependency notice — PacketEvents required
-
-**Since version 5.2.0, [PacketEvents](https://modrinth.com/plugin/packetevents) (v2.12.1+) is required.**\
-ProtocolLib is no longer used — it can be safely removed if no other plugin needs it.
-
-## ⚠️ Java 25 required
-
-**Starting with version 6.0.0, this plugin requires Java 25 or newer to run on your server.**
+**For all functions to work properly (mainly the newly added vanilla Jukebox playlists), use PaperMC 26.4.1 Build 89 at the bare minimum!**\
+As always, update to the latest release when available (even more when the server branch is in "Beta" stage).\
+The plugin may work with earlier versions of Minecraft, but no thorough testing has been done to check it (and we can't guarantee anything if you attempt to run it on unsupported servers).\
+So it's best to use the latest known working version listed in the "Version Support Matrix" at the end of this page!
 
 ---
 
@@ -50,9 +39,8 @@ Join our Discord for support: https://discord.gg/rJtBRmRFCr
 
 | Plugin | Required | Notes                              |
 |--------|----------|------------------------------------|
-| [Simple Voice Chat](https://modrinth.com/plugin/simple-voice-chat) | ✅ Required | v2.6.1 minimum                     |
-| [PacketEvents](https://modrinth.com/plugin/packetevents) | ✅ Required | Since v5.2.0 — tested with v2.12.1 |
-| [ProtocolLib](https://github.com/dmulloy2/ProtocolLib) | ⛔ Up to v5.1.4 only | No longer required as of v5.2.0    |
+| [Simple Voice Chat](https://modrinth.com/plugin/simple-voice-chat) | ✅ Required | tested with v2.6.28 (always best to use the latest version available!) |
+| [PacketEvents](https://modrinth.com/plugin/packetevents) | ✅ Required | tested with v2.15.1 (always best to use the latest version available!) |
 
 ---
 
@@ -102,6 +90,7 @@ Downloads a specific file from the bin.
 |------------|----------------------------------------------------------------------|
 | `customdiscs.*` | Grants all CustomDiscs permissions                                   |
 | `customdiscs.create` | Create a custom disc, goat horn or player head                       |
+| `customdiscs.rename` | Rename a custom disc, goat horn or player head                       |
 | `customdiscs.download` | Download a file from a URL                                           |
 | `customdiscs.range` | Set the audio range of a custom disc, goat horn or player head       |
 | `customdiscs.horncooldown` | Set the cooldown for custom goat horns                               |
@@ -137,6 +126,15 @@ The value must be between 1 and the maximum value set in `config.yml` for the se
 
 ---
 
+## Renaming a custom item
+
+Use `/cd rename "New name"` while holding a custom disc, goat horn or player head to change its displayed name.\
+Nothing else will be changed.
+
+> **Always write the name between double quotes** to avoid any mistakes!
+
+---
+
 ## Reverting a custom item
 
 Use `/cd revert` while holding a custom disc, goat horn, or player head to revert it back to its original vanilla state.\
@@ -145,6 +143,51 @@ All custom data (sound file, lore, range, cooldown) is then removed.
 ```
 /cd revert
 ```
+
+---
+
+## Opus encoder mode
+
+Audio is sent to players using the Opus codec. You can choose its encoder mode for each item type in `config.yml`:
+
+| Setting | Applies to |
+|---------|------------|
+| `music-disc-opus-mode` | Custom music discs |
+| `custom-horn-opus-mode` | Custom goat horns |
+| `custom-head-opus-mode` | Custom player heads |
+
+Available modes are as follows:
+
+| Mode | Description |
+|------|-------------|
+| `audio` (default) | Best quality for music |
+| `voip` | Optimized for voice, but lowers the overall music experience (this was the old behavior in previous versions) |
+| `restricted_lowdelay` | Lowest latency, without packet loss correction |
+
+> `audio` is now the default and recommended setting for most servers.\
+> Use `/cd reload` to apply your changes without restarting the whole server. If custom music is already playing while reloading the configuration, it will apply the next time a sound is played.
+
+---
+
+## Goat horn repair
+
+Minecraft 26.4 removed the empty sound (`minecraft:intentionally_empty`) from its registry, which older custom goat horns relied on.\
+**Any custom goat horns created with CustomDiscs 6.0.4 or earlier, and not converted by version 6.0.5** will lose their instrument after the update as well as their displayed name.
+
+To avoid any odd behavior, a repair function is implemented and will automatically repair the item "on the fly" when a player:
+- joins the server with them (either in their inventory or ender chest)
+- opens any container that has non-converted goat horns in it
+- picks them up or uses them
+
+Their sound file, range and cooldown are kept. As their original name is lost, a new one is given based on `horn-repair-name-mode` in `config.yml`:
+
+| Mode | Name given to the horn |
+|------|------------------------|
+| `filename` (default) | The audio file name, without its extension |
+| `custom` | The name set in `horn-repair-custom-name` |
+
+> Hint: You can use the new command `/cd rename` to rename any custom item afterwards.\
+> This way, you can fix them without redoing the entire `/cd create` command!
 
 ---
 
@@ -317,6 +360,12 @@ music-disc-distance: 16
 # The max distance from which music discs can be heard in blocks.
 music-disc-max-distance: 256
 
+# The Opus encoder mode used to play custom music discs. Possible values are :
+# audio: best quality for music (default)
+# voip: optimized for voice, but lower the overall music experience
+# restricted_lowdelay: lowest latency, without packet loss correction
+music-disc-opus-mode: audio
+
 # [Goat Horns Config]
 
 # Enable custom goat horns.
@@ -331,11 +380,26 @@ custom-horn-distance: 16
 # The max distance from which custom horns can be heard in blocks.
 custom-horn-max-distance: 256
 
+# The Opus encoder mode used to play custom horns. Possible values are :
+# audio: best quality for music (default)
+# voip: optimized for voice, but lower the overall music experience
+# restricted_lowdelay: lowest latency, without packet loss correction
+custom-horn-opus-mode: audio
+
 # The default instrument to restore when reverting a custom goat horn.
 # Used only if the original instrument could not be saved at creation time.
 # Valid values: ponder_goat_horn, sing_goat_horn, seek_goat_horn, feel_goat_horn,
 #               admire_goat_horn, call_goat_horn, yearn_goat_horn, dream_goat_horn
 default-horn-instrument: ponder_goat_horn
+
+# The name given to old custom goat horns (created before Minecraft 26.4 and not converted to the newer format) when they are repaired, as their original name is lost. Possible values are :
+# filename: the audio file name, without its extension (default). This name can be quite long depending on how the file is named on your server.
+# custom: the name set in horn-repair-custom-name
+horn-repair-name-mode: filename
+
+# The name given to repaired custom goat horns when horn-repair-name-mode is set to custom.
+# This name will then only be used when an old custom goat horn from earlier Minecraft versions (prior to 26.4) hasn't been converted and its name is lost.
+horn-repair-custom-name: "Custom Goat Horn"
 
 # The default cooldown time for horns in ticks from 1 to the max value of horn-max-cooldown (1 second is 20 ticks).
 horn-cooldown: 140
@@ -357,6 +421,12 @@ custom-head-distance: 16
 # The max distance from which player heads can be heard in blocks.
 custom-head-max-distance: 256
 
+# The Opus encoder mode used to play player heads. Possible values are :
+# audio: best quality for music (default)
+# voip: optimized for voice, but lower the overall music experience
+# restricted_lowdelay: lowest latency, without packet loss correction
+custom-head-opus-mode: audio
+
 # [Custom Model Data Config]
 
 # Enable the Custom Model Data feature.
@@ -375,7 +445,7 @@ update-checker:
   channel: release
 
 # Do not modify this value — it is used for automatic config migration.
-config-version: 3
+config-version: 4
 ```
 
 ---
@@ -401,6 +471,7 @@ config-version: 3
 | **26.1, 26.1.1, 26.1.2**           | 6.0.0 - [6.0.5](https://modrinth.com/plugin/customdiscs-plugin/version/6.0.5)         | 6.0.0 - [6.0.5](https://modrinth.com/plugin/customdiscs-plugin/version/6.0.5)                             |
 | **26.2**           | 6.0.0 - [6.0.5](https://modrinth.com/plugin/customdiscs-plugin/version/6.0.5)         | 6.0.0 - [6.0.5](https://modrinth.com/plugin/customdiscs-plugin/version/6.0.5)                             |
 | **26.3**           | 6.0.4 - [6.0.5](https://modrinth.com/plugin/customdiscs-plugin/version/6.0.5)         | 6.0.4 - [6.0.5](https://modrinth.com/plugin/customdiscs-plugin/version/6.0.5)                             |
+| **26.4, 26.4.1**           | [6.1.0](https://modrinth.com/plugin/customdiscs-plugin/version/6.1.0)         | [6.1.0](https://modrinth.com/plugin/customdiscs-plugin/version/6.1.0)                             |
 
 ---
 

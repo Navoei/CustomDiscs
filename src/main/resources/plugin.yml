@@ -17,6 +17,7 @@ permissions:
     default: op
     children:
       customdiscs.create: true
+      customdiscs.rename: true
       customdiscs.download: true
       customdiscs.revert: true
       customdiscs.range: true
@@ -27,6 +28,9 @@ permissions:
       customdiscs.revertmodel: true
   customdiscs.create:
     description: Allows creating custom discs, horns and heads
+    default: op
+  customdiscs.rename:
+    description: Allows renaming custom items
     default: op
   customdiscs.download:
     description: Allows downloading audio files from a URL

@@ -9,7 +9,6 @@ import dev.jorel.commandapi.arguments.TextArgument;
 import dev.jorel.commandapi.executors.CommandArguments;
 
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
-import net.kyori.adventure.text.format.NamedTextColor;
 
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.ConsoleCommandSender;
@@ -36,7 +35,7 @@ public class DownloadSubCommand extends CommandAPICommand {
 		super("download");
 		this.plugin = plugin;
 
-		this.withFullDescription(NamedTextColor.GRAY + "Downloads a file from a given URL.");
+		this.withFullDescription("Downloads a file from a given URL.");
 		this.withUsage("/cd download <url> <filename.extension>");
 		this.withPermission("customdiscs.download");
 

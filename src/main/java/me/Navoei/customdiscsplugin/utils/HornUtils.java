@@ -3,6 +3,7 @@ package me.Navoei.customdiscsplugin.utils;
 import me.Navoei.customdiscsplugin.CustomDiscs;
 
 import io.papermc.paper.datacomponent.DataComponentTypes;
+import io.papermc.paper.datacomponent.item.ItemLore;
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
 import io.papermc.paper.registry.keys.InstrumentKeys;
@@ -17,6 +18,7 @@ import org.bukkit.MusicInstrument;
 import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 
 public class HornUtils {
@@ -24,42 +26,76 @@ public class HornUtils {
     private HornUtils() {}
 
     public static MusicInstrument createSilentInstrument(String songName) {
-        return createSilentInstrument(Component.text(songName, NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false), 256.0f, 1.0f);
+        return createSilentInstrument(Component.text(songName, NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false));
     }
 
-    private static MusicInstrument createSilentInstrument(Component description, float range, float duration) {
+    private static MusicInstrument createSilentInstrument(Component description) {
         return MusicInstrument.create(builder -> {
             builder.copyFrom(InstrumentKeys.ADMIRE_GOAT_HORN)
                     .description(description)
-                    .range(range)
-                    .duration(duration)
+                    .range(256.0f)
+                    .duration(1.0f)
                     .soundEvent(sound -> sound.empty().location(Key.key("minecraft", "intentionally_empty")));
         });
     }
 
-    public static boolean convertHorn(ItemStack item) {
+    public static boolean repairCustomHorn(ItemStack item) {
         if (item == null || item.getType() != Material.GOAT_HORN) return false;
-        if (!item.getItemMeta().getPersistentDataContainer().has(new NamespacedKey(CustomDiscs.getInstance(), "customhorn"), PersistentDataType.STRING)) return false;
+
+        String fileName = item.getItemMeta().getPersistentDataContainer().get(new NamespacedKey(CustomDiscs.getInstance(), "customhorn"), PersistentDataType.STRING);
+        if (fileName == null) return false;
 
         MusicInstrument instrument = item.getData(DataComponentTypes.INSTRUMENT);
-        if (instrument == null) return false;
+        if (instrument != null) {
+            NamespacedKey instrumentKey = RegistryAccess.registryAccess().getRegistry(RegistryKey.INSTRUMENT).getKey(instrument);
+            if (instrumentKey == null) return false;
+        }
 
-        NamespacedKey instrumentKey = RegistryAccess.registryAccess().getRegistry(RegistryKey.INSTRUMENT).getKey(instrument);
-        if (instrumentKey != null) return false;
+        String songName = getSongNameFromFile(fileName);
+        Component convertedName = getConvertedHornName(item, songName);
 
-        NamespacedKey soundKey = RegistryAccess.registryAccess().getRegistry(RegistryKey.SOUND_EVENT).getKey(instrument.getSound());
-        if (soundKey == null) return false;
+        MusicInstrument repairedInstrument;
+        if (convertedName != null) {
+            repairedInstrument = createSilentInstrument(convertedName);
+        } else if (CustomDiscs.getInstance().hornRepairNameMode.equals("custom")) {
+            repairedInstrument = createSilentInstrument(CustomDiscs.getInstance().hornRepairCustomName);
+        } else {
+            repairedInstrument = createSilentInstrument(songName);
+        }
 
-        item.setData(DataComponentTypes.INSTRUMENT, createSilentInstrument(instrument.description(), instrument.getRange(), instrument.getDuration()));
+        item.setData(DataComponentTypes.INSTRUMENT, repairedInstrument);
         return true;
     }
 
-    public static void convertInventory(Inventory inventory) {
+    public static void repairInventory(Inventory inventory) {
         for (int i = 0; i < inventory.getSize(); i++) {
             ItemStack itemStack = inventory.getItem(i);
-            if (!convertHorn(itemStack)) continue;
+            if (!repairCustomHorn(itemStack)) continue;
             inventory.setItem(i, itemStack);
         }
+    }
+
+    private static Component getConvertedHornName(ItemStack item, String songName) {
+        PersistentDataContainer persistentDataContainer = item.getItemMeta().getPersistentDataContainer();
+        NamespacedKey convertedKey = new NamespacedKey("audioplayer2customdiscs", "converted");
+        if (!persistentDataContainer.has(convertedKey)) return null;
+
+        boolean isUUID = songName.matches("[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}");
+        if (!isUUID) return null;
+
+        ItemLore itemLore = item.getData(DataComponentTypes.LORE);
+        if (itemLore != null && !itemLore.lines().isEmpty()) {
+            return itemLore.lines().get(0);
+        }
+        return item.getData(DataComponentTypes.CUSTOM_NAME);
+    }
+
+    private static String getSongNameFromFile(String fileName) {
+        int lastSlashIndex = Math.max(fileName.lastIndexOf('/'), fileName.lastIndexOf('\\'));
+        String songName = fileName.substring(lastSlashIndex + 1);
+
+        int lastDotIndex = songName.lastIndexOf('.');
+        return lastDotIndex > 0 ? songName.substring(0, lastDotIndex) : songName;
     }
 
 }

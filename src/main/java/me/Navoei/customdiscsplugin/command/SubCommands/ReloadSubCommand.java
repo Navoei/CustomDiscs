@@ -6,7 +6,6 @@ import me.Navoei.customdiscsplugin.language.Lang;
 import dev.jorel.commandapi.CommandAPICommand;
 import dev.jorel.commandapi.executors.CommandArguments;
 
-import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 
 import org.bukkit.command.CommandSender;
@@ -20,7 +19,7 @@ public class ReloadSubCommand extends CommandAPICommand {
 		super("reload");
 		this.plugin = plugin;
 
-		this.withFullDescription(NamedTextColor.GRAY + "Reloads the plugin configuration and language files.");
+		this.withFullDescription("Reloads the plugin configuration and language files.");
 		this.withUsage("/cd reload");
 		this.withPermission("customdiscs.reload");
 

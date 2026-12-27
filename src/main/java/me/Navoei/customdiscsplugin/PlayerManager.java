@@ -27,6 +27,8 @@ import org.jflac.sound.spi.FlacAudioFileReader;
 import javax.annotation.Nullable;
 import javax.sound.sampled.*;
 import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import java.nio.file.Path;
 import java.util.Collection;
 import java.util.Map;
@@ -45,8 +47,8 @@ public class PlayerManager {
     private final Map<UUID, PlayerReference> playerMap;
     private final ExecutorService executorService;
     // Windowed-sinc resampling instead of the default linear interpolation, which rolls off high frequencies and adds aliasing.
-    // The "interpolation" property is read by the JDK resampler; other implementations ignore it.
-    private static final AudioFormat FORMAT = new AudioFormat(AudioFormat.Encoding.PCM_SIGNED, 48000F, 16, 1, 2, 48000F, false, Map.of("interpolation", "sinc"));
+    // It can go above the maximum sound level, so the audio is kept in 32-bit float until it is fixed in floatToPcm16.
+    private static final AudioFormat FORMAT = new AudioFormat(AudioFormat.Encoding.PCM_FLOAT, 48000F, 32, 1, 4, 48000F, false, Map.of("interpolation", "sinc"));
     private final Logger pluginLogger = plugin.getLogger();
 
     public PlayerManager() {
@@ -102,7 +104,7 @@ public class PlayerManager {
             try {
                 inputStream = getAudioInputStream(soundFilePath, FORMAT);
                 audioPlayer = playChannel(api, audioChannel, block, inputStream, playersInRange);
-            } catch (UnsupportedAudioFileException | IOException e) {
+            } catch (Exception e) {
                 playerMap.remove(id);
                 pluginLogger.severe("An error did occur while trying to play a music disc!");
                 pluginLogger.info("Error occurred at: " + block.getLocation());
@@ -177,7 +179,7 @@ public class PlayerManager {
             try {
                 inputStream = getAudioInputStream(soundFilePath, FORMAT);
                 audioPlayer = playChannelHorn(api, audioChannel, hornPlayer, inputStream, playersInRange);
-            } catch (UnsupportedAudioFileException | IOException e) {
+            } catch (Exception e) {
                 playerMap.remove(id);
                 pluginLogger.severe("An error did occur while trying to play a goat horn!");
                 pluginLogger.info("Error occurred at: " + hornPlayer.getLocation());
@@ -252,7 +254,7 @@ public class PlayerManager {
             try {
                 inputStream = getAudioInputStream(soundFilePath, FORMAT);
                 audioPlayer = playChannelHead(api, audioChannel, block, inputStream, playersInRange);
-            } catch (UnsupportedAudioFileException | IOException e) {
+            } catch (Exception e) {
                 playerMap.remove(id);
                 pluginLogger.severe("An error did occur while trying to play a player head!");
                 pluginLogger.info("Error occurred at: " + block.getLocation());
@@ -289,7 +291,7 @@ public class PlayerManager {
 
     @Nullable
     private de.maxhenkel.voicechat.api.audiochannel.AudioPlayer playChannel(VoicechatServerApi api, AudioChannel audioChannel, Block block, AudioInputStream inputStream, Collection<ServerPlayer> playersInRange) throws UnsupportedAudioFileException, IOException {
-        AudioPlayer audioPlayer = api.createAudioPlayer(audioChannel, api.createEncoder(), () -> {
+        AudioPlayer audioPlayer = api.createAudioPlayer(audioChannel, api.createEncoder(plugin.musicDiscOpusMode), () -> {
             try {
                 return readSoundFile(inputStream);
             } catch (Exception e) {
@@ -312,7 +314,7 @@ public class PlayerManager {
 
     @Nullable
     private de.maxhenkel.voicechat.api.audiochannel.AudioPlayer playChannelHorn(VoicechatServerApi api, AudioChannel audioChannel, Player hornPlayer, AudioInputStream inputStream, Collection<ServerPlayer> playersInRange) throws UnsupportedAudioFileException, IOException {
-        AudioPlayer audioPlayer = api.createAudioPlayer(audioChannel, api.createEncoder(), () -> {
+        AudioPlayer audioPlayer = api.createAudioPlayer(audioChannel, api.createEncoder(plugin.customHornOpusMode), () -> {
             try {
                 return readSoundFile(inputStream);
             } catch (Exception e) {
@@ -335,7 +337,7 @@ public class PlayerManager {
 
     @Nullable
     private de.maxhenkel.voicechat.api.audiochannel.AudioPlayer playChannelHead(VoicechatServerApi api, AudioChannel audioChannel, Block block, AudioInputStream inputStream, Collection<ServerPlayer> playersInRange) throws UnsupportedAudioFileException, IOException {
-        AudioPlayer audioPlayer = api.createAudioPlayer(audioChannel, api.createEncoder(), () -> {
+        AudioPlayer audioPlayer = api.createAudioPlayer(audioChannel, api.createEncoder(plugin.customHeadOpusMode), () -> {
             try {
                 return readSoundFile(inputStream);
             } catch (Exception e) {
@@ -360,6 +362,12 @@ public class PlayerManager {
         AudioInputStream finalInputStream = null;
         if (getFileExtension(file.toFile().toString()).equals("wav")) {
             AudioInputStream inputStream = AudioSystem.getAudioInputStream(file.toFile());
+            AudioFormat baseFormat = inputStream.getFormat();
+            // PCM16 preconversion, only for U-law and A-law encoded files.
+            if (baseFormat.getEncoding().equals(AudioFormat.Encoding.ULAW) || baseFormat.getEncoding().equals(AudioFormat.Encoding.ALAW)) {
+                AudioFormat decodedFormat = new AudioFormat(AudioFormat.Encoding.PCM_SIGNED, baseFormat.getSampleRate(), 16, baseFormat.getChannels(), baseFormat.getChannels() * 2, baseFormat.getFrameRate(), false);
+                inputStream = AudioSystem.getAudioInputStream(decodedFormat, inputStream);
+            }
             finalInputStream = AudioSystem.getAudioInputStream(audioFormat, inputStream);
         } else if (getFileExtension(file.toFile().toString()).equals("mp3")) {
             AudioInputStream inputStream = new MpegAudioFileReader().getAudioInputStream(file.toFile());
@@ -370,6 +378,8 @@ public class PlayerManager {
         } else if (getFileExtension(file.toFile().toString()).equals("flac")) {
             AudioInputStream inputStream = getCorrectSampleSizeInBits(new FlacAudioFileReader().getAudioInputStream(file.toFile()));
             finalInputStream = AudioSystem.getAudioInputStream(audioFormat, inputStream);
+        } else {
+            throw new UnsupportedAudioFileException("Unsupported file extension: " + file.getFileName());
         }
         return finalInputStream;
     }
@@ -402,17 +412,34 @@ public class PlayerManager {
     }
 
     private static byte[] inputStreamToPackets(AudioInputStream inputStream) throws IOException {
-        int FRAME_SIZE_BYTES = 1920;
-        byte[] buffer = new byte[FRAME_SIZE_BYTES];  // Buffer to hold 960 bytes of audio data
+        int FRAME_SIZE_BYTES = 3840;
+        byte[] buffer = new byte[FRAME_SIZE_BYTES];  // Buffer to hold 960 samples of audio data
         int bytesRead = inputStream.read(buffer);
-        // If fewer than 960 bytes are read, pad with zeros
+        // If fewer than 960 samples are read, pad with zeros
         if (bytesRead == -1) return null;
         if (bytesRead < FRAME_SIZE_BYTES) {
             for (int i = bytesRead; i < FRAME_SIZE_BYTES; i++) {
                 buffer[i] = 0;  // Pad with zero
             }
         }
-        return buffer;
+        return floatToPcm16(buffer);
+    }
+
+    private static byte[] floatToPcm16(byte[] floatSamples) {
+        ByteBuffer floatBuffer = ByteBuffer.wrap(floatSamples).order(ByteOrder.LITTLE_ENDIAN);
+
+        byte[] array = new byte[floatSamples.length / 2];
+        for (int i = 0; i < array.length; i+=2) {
+            float sample = floatBuffer.getFloat(i * 2);
+            int res = Math.round(sample > 0 ? sample * 32767 : sample * 32768);
+
+            if (res > Short.MAX_VALUE) res = Short.MAX_VALUE;
+            if (res < Short.MIN_VALUE) res = Short.MIN_VALUE;
+
+            array[i] = (byte) res;
+            array[i+1] = (byte) (res >> 8);
+        }
+        return array;
     }
 
     private static byte[] adjustVolume(byte[] audioSamples, double volume) {
@@ -450,6 +477,7 @@ public class PlayerManager {
         PlayerReference playerReference = playerMap.get(id);
         if (playerReference != null) {
             playerReference.onStop.stop();
+            playerMap.remove(id, playerReference);
         }
     }
 

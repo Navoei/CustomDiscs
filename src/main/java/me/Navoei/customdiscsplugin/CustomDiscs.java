@@ -2,15 +2,17 @@ package me.Navoei.customdiscsplugin;
 
 import me.Navoei.customdiscsplugin.command.CustomDiscCommand;
 import me.Navoei.customdiscsplugin.event.JukeBox;
+import me.Navoei.customdiscsplugin.event.JukeboxPlaylist;
 import me.Navoei.customdiscsplugin.event.ModelSelector;
 import me.Navoei.customdiscsplugin.event.HeadPlay;
-import me.Navoei.customdiscsplugin.event.HornConvert;
+import me.Navoei.customdiscsplugin.event.HornRepair;
 import me.Navoei.customdiscsplugin.event.HornPlay;
 import me.Navoei.customdiscsplugin.language.Lang;
 import me.Navoei.customdiscsplugin.utils.ServerVersionChecker;
 import me.Navoei.customdiscsplugin.utils.UpdateChecker;
 
 import de.maxhenkel.voicechat.api.BukkitVoicechatService;
+import de.maxhenkel.voicechat.api.opus.OpusEncoderMode;
 
 import io.github.retrooper.packetevents.factory.spigot.SpigotPacketEventsBuilder;
 import com.github.retrooper.packetevents.PacketEvents;
@@ -18,6 +20,7 @@ import com.github.retrooper.packetevents.event.PacketListenerAbstract;
 import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
+import com.github.retrooper.packetevents.protocol.player.User;
 import com.github.retrooper.packetevents.util.Vector3i;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEffect;
 
@@ -49,6 +52,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ThreadLocalRandom;
@@ -57,7 +61,7 @@ import java.util.logging.Logger;
 
 public final class CustomDiscs extends JavaPlugin {
 	static CustomDiscs instance;
-	private static final int CONFIG_VERSION = 3;
+	private static final int CONFIG_VERSION = 4;
 
 	// For my own memo (Athar) - Implemented during development cycle where keys changed, isn't needed for now by could be in the future, so keeping it just in case.
 	// Mapping Keys/Values for when a default value need to be overridden upon update.
@@ -85,19 +89,24 @@ public final class CustomDiscs extends JavaPlugin {
 	public float musicDiscDistance;
 	public float musicDiscMaxDistance;
 	public float musicDiscVolume;
+	public OpusEncoderMode musicDiscOpusMode;
 	public static boolean customHornEnable = true;
 	public static boolean customHornPlayingEnable = true;
 	public float customHornDistance;
 	public float customHornMaxDistance;
+	public OpusEncoderMode customHornOpusMode;
 	public int hornCooldown;
 	public int hornMaxCooldown;
 	public static boolean customHeadEnable = true;
 	public static boolean customHeadPlayingEnable = true;
 	public float customHeadDistance;
 	public float customHeadMaxDistance;
+	public OpusEncoderMode customHeadOpusMode;
     public int filenameMaximumLength;
 	public String subdirectoryDepth;
 	public String defaultHornInstrument;
+	public String hornRepairNameMode;
+	public String hornRepairCustomName;
 
 	@Override
 	public void onLoad() {
@@ -205,12 +214,26 @@ public final class CustomDiscs extends JavaPlugin {
 					Vector3i jukeboxPosition = wrapper.getPosition();
 					Location jukeboxLocation = new Location(player.getWorld(), jukeboxPosition.x, jukeboxPosition.y, jukeboxPosition.z);
 
-					if (JukeboxStateManager.isCustomDiscLocation(jukeboxLocation)) {
-						event.setCancelled(true);
+					event.setCancelled(true);
 
-						getServer().getRegionScheduler().run(CustomDiscs.this, jukeboxLocation, task ->
-								JukeboxStateManager.start((Jukebox) jukeboxLocation.getBlock().getState())
-						);
+					if (JukeboxStateManager.isCustomDiscLocation(jukeboxLocation)) {
+						getServer().getRegionScheduler().run(CustomDiscs.this, jukeboxLocation, task -> {
+							if (jukeboxLocation.getBlock().getState() instanceof Jukebox jukebox) {
+								JukeboxStateManager.start(jukebox);
+							} else {
+								JukeboxStateManager.unmarkJukeboxPending(jukeboxLocation);
+							}
+						});
+					} else {
+						User user = event.getUser();
+						WrapperPlayServerEffect vanillaSongPacket = new WrapperPlayServerEffect(wrapper.getType(), jukeboxPosition, wrapper.getData(), wrapper.isGlobalEvent());
+						getServer().getRegionScheduler().run(CustomDiscs.this, jukeboxLocation, task -> {
+							if (JukeboxPlaylist.handleCustomDiscReplay(jukeboxLocation.getBlock())) return;
+							if (!player.isOnline() || !player.getWorld().equals(jukeboxLocation.getWorld())) return;
+							if (jukeboxLocation.getBlock().getState() instanceof Jukebox jukebox && jukebox.isPlaying()) {
+								user.sendPacketSilently(vanillaSongPacket);
+							}
+						});
 					}
 				} catch (Exception e) {
 					if (isDebugMode()) {
@@ -233,6 +256,7 @@ public final class CustomDiscs extends JavaPlugin {
 		musicDiscPlayingEnable = getConfig().getBoolean("music-disc-playing-enable");
 		musicDiscDistance = getConfig().getInt("music-disc-distance");
 		musicDiscMaxDistance = getConfig().getInt("music-disc-max-distance");
+		musicDiscOpusMode = getOpusMode("music-disc-opus-mode");
 		try {
 			musicDiscVolume = Float.parseFloat(Objects.requireNonNull(getConfig().getString("music-disc-volume")));
 		} catch (NumberFormatException | NullPointerException e) {
@@ -243,12 +267,14 @@ public final class CustomDiscs extends JavaPlugin {
 		customHornPlayingEnable = getConfig().getBoolean("custom-horn-playing-enable");
 		customHornDistance = getConfig().getInt("custom-horn-distance");
 		customHornMaxDistance = getConfig().getInt("custom-horn-max-distance");
+		customHornOpusMode = getOpusMode("custom-horn-opus-mode");
 		hornCooldown = getConfig().getInt("horn-cooldown");
 		hornMaxCooldown = getConfig().getInt("horn-max-cooldown");
 		customHeadEnable = getConfig().getBoolean("custom-head-enable");
 		customHeadPlayingEnable = getConfig().getBoolean("custom-head-playing-enable");
 		customHeadDistance = getConfig().getInt("custom-head-distance");
 		customHeadMaxDistance = getConfig().getInt("custom-head-max-distance");
+		customHeadOpusMode = getOpusMode("custom-head-opus-mode");
 		filenameMaximumLength = getConfig().getInt("filename-maximum-length");
 		subdirectoryDepth = getConfig().getString("subdirectory-depth", "none");
 
@@ -259,8 +285,29 @@ public final class CustomDiscs extends JavaPlugin {
 		}
 		defaultHornInstrument = "minecraft:" + hornInstrumentConfig;
 
+		hornRepairNameMode = getConfig().getString("horn-repair-name-mode", "filename");
+		if (!hornRepairNameMode.equals("filename") && !hornRepairNameMode.equals("custom")) {
+			pluginLogger.warning("Invalid horn-repair-name-mode '" + hornRepairNameMode + "' in config.yml, defaulting to filename");
+			hornRepairNameMode = "filename";
+		}
+		hornRepairCustomName = getConfig().getString("horn-repair-custom-name", "Custom Goat Horn");
+		if (hornRepairCustomName.isBlank()) {
+			pluginLogger.warning("Empty horn-repair-custom-name in config.yml, defaulting to Custom Goat Horn");
+			hornRepairCustomName = "Custom Goat Horn";
+		}
+
 		if (hornCooldown <= 0) { hornCooldown = 1; }
 		if (hornMaxCooldown <= 0) { hornMaxCooldown = 1; }
+	}
+
+	private OpusEncoderMode getOpusMode(String key) {
+		String opusMode = getConfig().getString(key, "audio");
+		try {
+			return OpusEncoderMode.valueOf(opusMode.toUpperCase(Locale.ROOT));
+		} catch (IllegalArgumentException e) {
+			pluginLogger.warning("Invalid " + key + " '" + opusMode + "' in config.yml, defaulting to audio");
+			return OpusEncoderMode.AUDIO;
+		}
 	}
 
 	/**
@@ -315,13 +362,14 @@ public final class CustomDiscs extends JavaPlugin {
 		if (isMusicDiscEnable()) {
 			getServer().getPluginManager().registerEvents(new JukeBox(), this);
 			getServer().getPluginManager().registerEvents(new HopperManager(), this);
+			getServer().getPluginManager().registerEvents(new JukeboxPlaylist(), this);
 		}
 		if (isCustomHeadEnable()) {
 			getServer().getPluginManager().registerEvents(new HeadPlay(), this);
 		}
 		if (isCustomHornEnable()) {
 			getServer().getPluginManager().registerEvents(new HornPlay(), this);
-			getServer().getPluginManager().registerEvents(new HornConvert(), this);
+			getServer().getPluginManager().registerEvents(new HornRepair(), this);
 		}
 
 		if (isCustomModelDataEnable()) {

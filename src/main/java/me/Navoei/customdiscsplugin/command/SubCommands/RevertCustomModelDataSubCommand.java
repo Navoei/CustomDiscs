@@ -10,6 +10,7 @@ import dev.jorel.commandapi.executors.CommandArguments;
 
 import io.papermc.paper.datacomponent.DataComponentTypes;
 
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 
@@ -24,7 +25,7 @@ public class RevertCustomModelDataSubCommand extends CommandAPICommand {
         super("revertmodel");
         this.plugin = plugin;
 
-        this.withFullDescription(NamedTextColor.GRAY + "Remove the Custom Model Data from the custom item in hand.");
+        this.withFullDescription("Remove the Custom Model Data from the custom item in hand.");
         this.withUsage("/cd revertmodel");
         this.withPermission("customdiscs.revertmodel");
 
@@ -60,7 +61,7 @@ public class RevertCustomModelDataSubCommand extends CommandAPICommand {
     }
 
     private int onCommandConsole(ConsoleCommandSender executor, CommandArguments arguments) {
-        executor.sendMessage(NamedTextColor.RED + "Only players can use this command : '"+arguments+"'!");
+        executor.sendMessage(Component.text("Only players can use this command : '"+arguments.fullInput()+"'!", NamedTextColor.RED));
         return 1;
     }
 }
