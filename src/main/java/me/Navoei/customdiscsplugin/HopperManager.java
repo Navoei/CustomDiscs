@@ -1,5 +1,6 @@
 package me.Navoei.customdiscsplugin;
 
+import me.Navoei.customdiscsplugin.event.JukeboxPlaylist;
 import me.Navoei.customdiscsplugin.utils.ServerVersionChecker;
 import me.Navoei.customdiscsplugin.utils.TypeChecker;
 
@@ -117,7 +118,14 @@ public class HopperManager implements Listener {
         for (BlockState blockState : event.getChunk().getTileEntities(false)) {
             if (blockState instanceof Jukebox jukebox) {
                 if (!jukebox.hasRecord()) continue;
-                if (!PlayerManager.instance().isAudioPlayerPlaying(blockState.getLocation()) && TypeChecker.isCustomMusicDisc(jukebox.getRecord())) {
+                if (!TypeChecker.isCustomMusicDisc(jukebox.getRecord())) continue;
+                if (PlayerManager.instance().isAudioPlayerPlaying(blockState.getLocation())) {
+                    JukeboxStateManager.start(jukebox);
+                } else {
+                    if (JukeboxPlaylist.isLoopingSingleDisc(blockState.getBlock()) && JukeboxPlaylist.playDisc(blockState.getBlock(), jukebox.getRecord())) {
+                        JukeboxStateManager.start(jukebox);
+                        continue;
+                    }
                     jukebox.stopPlaying();
                 }
             }

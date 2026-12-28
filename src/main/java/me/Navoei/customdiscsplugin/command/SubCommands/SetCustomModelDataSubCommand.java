@@ -11,6 +11,7 @@ import dev.jorel.commandapi.arguments.ArgumentSuggestions;
 import dev.jorel.commandapi.arguments.TextArgument;
 import dev.jorel.commandapi.executors.CommandArguments;
 
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 
@@ -25,7 +26,7 @@ public class SetCustomModelDataSubCommand extends CommandAPICommand {
         super("setmodel");
         this.plugin = plugin;
 
-        this.withFullDescription(NamedTextColor.GRAY + "Apply a Custom Model Data to a custom item, or open the graphical model selector (if no model specified).");
+        this.withFullDescription("Apply a Custom Model Data to a custom item, or open the graphical model selector (if no model specified).");
         this.withUsage("/cd setmodel [model]");
         this.withPermission("customdiscs.setmodel");
 
@@ -91,7 +92,7 @@ public class SetCustomModelDataSubCommand extends CommandAPICommand {
     }
 
     private int onCommandConsole(ConsoleCommandSender executor, CommandArguments arguments) {
-        executor.sendMessage(NamedTextColor.RED + "Only players can use this command : '"+arguments+"'!");
+        executor.sendMessage(Component.text("Only players can use this command : '"+arguments.fullInput()+"'!", NamedTextColor.RED));
         return 1;
     }
 }

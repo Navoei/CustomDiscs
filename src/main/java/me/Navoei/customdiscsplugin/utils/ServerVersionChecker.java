@@ -9,9 +9,9 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class ServerVersionChecker {
-    private static final String REQUIRED_PAPER_VERSION = "1.21.7-9"; // Set the PaperMC minimal required version
-    private static final String REQUIRED_FOLIA_VERSION = "1.21.8-2"; // Set the Folia minimal required version
-    private static final String REQUIRED_PAPER_FORK_VERSION = "1.21.7"; // Set the Paper API's fork minimal required version
+    private static final String REQUIRED_PAPER_VERSION = "26.4.1-89"; // Set the PaperMC minimal required version
+    private static final String REQUIRED_FOLIA_VERSION = "26.4.1"; // Set the Folia minimal required version
+    private static final String REQUIRED_PAPER_FORK_VERSION = "26.4.1"; // Set the Paper API's fork minimal required version
     private final Logger pluginLogger;
     public static boolean paperAPIcheck;
 
@@ -114,6 +114,9 @@ public class ServerVersionChecker {
         int result = compareVersionParts(currentVersion[0], requiredVersion[0]);
         if (result != 0) return result;
 
+        // If the version checked has no build number (eg. "26.4.1" or "26.4.1-DEV"), any build is accepted by default
+        if (requiredVersion.length < 2 || currentVersion.length < 2 || !currentVersion[1].matches("\\d+")) return 0;
+
         // And finally, we compare the build number (only if we are at the same main base version, to ensure we get the minimal build)
         return Integer.compare(Integer.parseInt(currentVersion[1]), Integer.parseInt(requiredVersion[1]));
     }
@@ -124,8 +127,8 @@ public class ServerVersionChecker {
         String[] requiredVersionArray = requiredVersionPart.split("\\.");
 
         for (int i = 0; i < 3; i++) {
-            int currentVersion = Integer.parseInt(currentVersionArray[i]);
-            int requiredVersion = Integer.parseInt(requiredVersionArray[i]);
+            int currentVersion = i < currentVersionArray.length ? Integer.parseInt(currentVersionArray[i]) : 0;
+            int requiredVersion = i < requiredVersionArray.length ? Integer.parseInt(requiredVersionArray[i]) : 0;
 
             if (currentVersion < requiredVersion) return -1;
             if (currentVersion > requiredVersion) return 1;

@@ -36,8 +36,6 @@ import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 
 import javax.annotation.Nullable;
-import java.io.FileNotFoundException;
-import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -52,7 +50,7 @@ public class HeadPlay implements Listener{
     // Triggered on every noteblock interaction.
     // Most of the function will only be executed if a custom player head is found on top of the noteblock.
     @EventHandler(priority = EventPriority.HIGHEST)
-    public void onNotePlay(NotePlayEvent event) throws IOException {
+    public void onNotePlay(NotePlayEvent event) {
         Block noteBlock = event.getBlock();
 
         if (noteBlock.getType() != Material.NOTE_BLOCK) return;
@@ -87,8 +85,7 @@ public class HeadPlay implements Listener{
                 assert VoicePlugin.voicechatServerApi != null;
                 playerManager.playAudioHead(VoicePlugin.voicechatServerApi, soundFilePath, noteBlock, songName, range);
             } else {
-                event.setCancelled(true);
-                throw new FileNotFoundException("Sound file is missing!");
+                plugin.getLogger().warning("Sound file not found: " + soundFileName);
             }
         }
     }

@@ -1,6 +1,9 @@
 package me.Navoei.customdiscsplugin;
 
+import me.Navoei.customdiscsplugin.event.JukeboxPlaylist;
+
 import org.bukkit.Location;
+import org.bukkit.block.Block;
 import org.bukkit.block.Jukebox;
 
 import java.util.Set;
@@ -35,11 +38,22 @@ public class JukeboxStateManager {
 
         playingJukeboxLocations.add(jukeboxLocation);
         plugin.getServer().getRegionScheduler().runAtFixedRate(plugin, jukeboxLocation, scheduledTask -> {
+            if (!jukeboxLocation.isChunkLoaded()) {
+                playingJukeboxLocations.remove(jukeboxLocation);
+                scheduledTask.cancel();
+                return;
+            }
+
             if (playerManager.isAudioPlayerPlaying(jukeboxLocation)) {
                 if (!jukebox.isPlaying()) {
                     jukebox.startPlaying();
                 }
             } else {
+                Block block = jukeboxLocation.getBlock();
+                if (JukeboxPlaylist.isLoopingSingleDisc(block) && block.getState() instanceof Jukebox currentJukebox && JukeboxPlaylist.playDisc(block, currentJukebox.getRecord())) {
+                    unmarkJukeboxPending(jukeboxLocation);
+                    return;
+                }
                 jukebox.stopPlaying();
                 playingJukeboxLocations.remove(jukeboxLocation);
                 scheduledTask.cancel();

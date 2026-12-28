@@ -8,6 +8,7 @@ import dev.jorel.commandapi.CommandAPICommand;
 import dev.jorel.commandapi.arguments.FloatArgument;
 import dev.jorel.commandapi.executors.CommandArguments;
 
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import net.kyori.adventure.text.format.NamedTextColor;
 
@@ -28,7 +29,7 @@ public class SetRangeSubCommand extends CommandAPICommand {
 		super("range");
 		this.plugin = plugin;
 		
-		this.withFullDescription(NamedTextColor.GRAY + "Set the range of the custom item in hand (disc: 1-" + (int) this.plugin.musicDiscMaxDistance + ", horn: 1-" + (int) this.plugin.customHornMaxDistance + ", head: 1-" + (int) this.plugin.customHeadMaxDistance + ").");
+		this.withFullDescription("Set the range of the custom item in hand (disc: 1-" + (int) this.plugin.musicDiscMaxDistance + ", horn: 1-" + (int) this.plugin.customHornMaxDistance + ", head: 1-" + (int) this.plugin.customHeadMaxDistance + ").");
 		this.withUsage("/cd range <range>");
 		this.withPermission("customdiscs.range");
 
@@ -81,7 +82,7 @@ public class SetRangeSubCommand extends CommandAPICommand {
 	}
 	
 	private int onCommandConsole(ConsoleCommandSender executor, CommandArguments arguments) {
-		executor.sendMessage(NamedTextColor.RED + "Only players can use this command : '"+arguments+"'!");
+		executor.sendMessage(Component.text("Only players can use this command : '"+arguments.fullInput()+"'!", NamedTextColor.RED));
 		return 1;
 	}
 

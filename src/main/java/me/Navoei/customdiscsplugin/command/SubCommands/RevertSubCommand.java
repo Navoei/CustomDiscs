@@ -12,6 +12,7 @@ import io.papermc.paper.datacomponent.item.TooltipDisplay;
 import io.papermc.paper.registry.RegistryAccess;
 import io.papermc.paper.registry.RegistryKey;
 
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 
@@ -33,7 +34,7 @@ public class RevertSubCommand extends CommandAPICommand {
 		super("revert");
 		this.plugin = plugin;
 
-		this.withFullDescription(NamedTextColor.GRAY + "Reverts a custom item back to its original state.");
+		this.withFullDescription("Reverts a custom item back to its original state.");
 		this.withUsage("/cd revert");
 		this.withPermission("customdiscs.revert");
 
@@ -110,7 +111,7 @@ public class RevertSubCommand extends CommandAPICommand {
 	}
 
 	private int onCommandConsole(ConsoleCommandSender executor, CommandArguments arguments) {
-		executor.sendMessage(NamedTextColor.RED + "Only players can use this command : '" + arguments + "'!");
+		executor.sendMessage(Component.text("Only players can use this command : '" + arguments.fullInput() + "'!", NamedTextColor.RED));
 		return 1;
 	}
 }

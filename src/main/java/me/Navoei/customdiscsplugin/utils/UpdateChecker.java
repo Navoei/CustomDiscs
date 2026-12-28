@@ -9,6 +9,10 @@ import com.google.gson.JsonParser;
 
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextColor;
+
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -98,11 +102,15 @@ public class UpdateChecker {
 
             if (isNewer(retrievedVersion, currentVersion)) {
                 latestVersion = retrievedVersion;
-                pluginLogger.info("Update available: " + retrievedVersion + " (current: " + currentVersion + ") — " + MODRINTH_PAGE_URL);
+                TextColor brightOrange = TextColor.color(0xFF8700);
+                Component updateMessage = Component.text("Update available: ", brightOrange)
+                        .append(Component.text(retrievedVersion, NamedTextColor.GREEN))
+                        .append(Component.text(" (current: " + currentVersion + ") — " + MODRINTH_PAGE_URL, brightOrange));
+                plugin.getComponentLogger().info(updateMessage);
             } else {
                 latestVersion = null;
                 if (CustomDiscs.isDebugMode()) {
-                    pluginLogger.info("Plugin is up to date (" + currentVersion + ").");
+                    plugin.getComponentLogger().info(Component.text("Plugin is up to date (" + currentVersion + ").", NamedTextColor.GREEN));
                 }
             }
 

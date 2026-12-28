@@ -37,6 +37,12 @@ music-disc-distance: 16
 # The max distance from which music discs can be heard in blocks.
 music-disc-max-distance: 256
 
+# The Opus encoder mode used to play custom music discs. Possible values are :
+# audio: best quality for music (default)
+# voip: optimized for voice, but lower the overall music experience
+# restricted_lowdelay: lowest latency, without packet loss correction
+music-disc-opus-mode: audio
+
 # [Goat Horns Config]
 
 # Enable custom goat horns.
@@ -51,11 +57,26 @@ custom-horn-distance: 16
 # The max distance from which custom horns can be heard in blocks.
 custom-horn-max-distance: 256
 
+# The Opus encoder mode used to play custom horns. Possible values are :
+# audio: best quality for music (default)
+# voip: optimized for voice, but lower the overall music experience
+# restricted_lowdelay: lowest latency, without packet loss correction
+custom-horn-opus-mode: audio
+
 # The default instrument to restore when reverting a custom goat horn.
 # Used only if the original instrument could not be saved at creation time.
 # Valid values: ponder_goat_horn, sing_goat_horn, seek_goat_horn, feel_goat_horn,
 #               admire_goat_horn, call_goat_horn, yearn_goat_horn, dream_goat_horn
 default-horn-instrument: ponder_goat_horn
+
+# The name given to old custom goat horns (created before Minecraft 26.4 and not converted to the newer format) when they are repaired, as their original name is lost. Possible values are :
+# filename: the audio file name, without its extension (default). This name can be quite long depending on how the file is named on your server.
+# custom: the name set in horn-repair-custom-name
+horn-repair-name-mode: filename
+
+# The name given to repaired custom goat horns when horn-repair-name-mode is set to custom.
+# This name will then only be used when an old custom goat horn from earlier Minecraft versions (prior to 26.4) hasn't been converted and its name is lost.
+horn-repair-custom-name: "Custom Goat Horn"
 
 # The default cooldown time for horns in ticks from 1 to the max value of horn-max-cooldown (1 second is 20 ticks).
 horn-cooldown: 140
@@ -77,6 +98,12 @@ custom-head-distance: 16
 # The max distance from which player heads can be heard in blocks.
 custom-head-max-distance: 256
 
+# The Opus encoder mode used to play player heads. Possible values are :
+# audio: best quality for music (default)
+# voip: optimized for voice, but lower the overall music experience
+# restricted_lowdelay: lowest latency, without packet loss correction
+custom-head-opus-mode: audio
+
 # [Custom Model Data Config]
 
 # Enable the Custom Model Data feature.
@@ -95,4 +122,4 @@ update-checker:
   channel: release
 
 # Do not modify this value — it is used for automatic config migration.
-config-version: 3
+config-version: 4

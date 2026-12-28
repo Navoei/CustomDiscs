@@ -2,6 +2,7 @@ package me.Navoei.customdiscsplugin.event;
 
 import me.Navoei.customdiscsplugin.CustomDiscs;
 import me.Navoei.customdiscsplugin.PlayerManager;
+import me.Navoei.customdiscsplugin.language.Lang;
 import me.Navoei.customdiscsplugin.utils.HornUtils;
 import me.Navoei.customdiscsplugin.utils.TypeChecker;
 import me.Navoei.customdiscsplugin.VoicePlugin;
@@ -9,7 +10,7 @@ import me.Navoei.customdiscsplugin.VoicePlugin;
 import io.papermc.paper.datacomponent.DataComponentTypes;
 
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 
 import org.bukkit.Material;
@@ -27,8 +28,6 @@ import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 
 import javax.annotation.Nonnull;
-import java.io.FileNotFoundException;
-import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
@@ -76,13 +75,13 @@ public class HornPlay implements Listener{
     );
 
     @EventHandler(priority = EventPriority.HIGHEST)
-    public void onPlayerInteract(PlayerInteractEvent event) throws IOException {
+    public void onPlayerInteract(PlayerInteractEvent event) {
         ItemStack heldItem = event.getItem();
         Player player = event.getPlayer();
 
         if (heldItem == null) return;
         if (heldItem.getType() != Material.GOAT_HORN) return;
-        HornUtils.convertHorn(heldItem);
+        HornUtils.repairCustomHorn(heldItem);
 
         Block block = event.getClickedBlock();
         if (player.hasCooldown(Material.GOAT_HORN)) return;
@@ -133,9 +132,10 @@ public class HornPlay implements Listener{
                 playerManager.playAudioHorn(VoicePlugin.voicechatServerApi, soundFilePath, player, songName, range);
                 player.setCooldown(Material.GOAT_HORN, hornCooldown);
             } else {
-                player.sendMessage(NamedTextColor.RED + "Sound file not found.");
+                plugin.getLogger().warning("Sound file not found: " + soundFileName);
+                Component textComponent = LegacyComponentSerializer.legacyAmpersand().deserialize(Lang.PREFIX.forPlayer(player) + Lang.FILE_NOT_FOUND.forPlayer(player));
+                player.sendMessage(textComponent);
                 event.setCancelled(true);
-                throw new FileNotFoundException("Sound file is missing!");
             }
         }
     }

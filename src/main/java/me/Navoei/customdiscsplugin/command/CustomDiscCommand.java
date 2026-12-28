@@ -4,6 +4,7 @@ import me.Navoei.customdiscsplugin.CustomDiscs;
 import me.Navoei.customdiscsplugin.command.SubCommands.CreateSubCommand;
 import me.Navoei.customdiscsplugin.command.SubCommands.DownloadSubCommand;
 import me.Navoei.customdiscsplugin.command.SubCommands.ReloadSubCommand;
+import me.Navoei.customdiscsplugin.command.SubCommands.RenameSubCommand;
 import me.Navoei.customdiscsplugin.command.SubCommands.RevertCustomModelDataSubCommand;
 import me.Navoei.customdiscsplugin.command.SubCommands.RevertSubCommand;
 import me.Navoei.customdiscsplugin.command.SubCommands.SetCustomModelDataSubCommand;
@@ -32,6 +33,7 @@ public class CustomDiscCommand extends CommandAPICommand {
 		this.withSubcommand(new CreateSubCommand(plugin));
 		this.withSubcommand(new DownloadSubCommand(plugin));
 		this.withSubcommand(new ReloadSubCommand(plugin));
+		this.withSubcommand(new RenameSubCommand(plugin));
 		this.withSubcommand(new RevertCustomModelDataSubCommand(plugin));
 		this.withSubcommand(new RevertSubCommand(plugin));
 		this.withSubcommand(new SetCustomModelDataSubCommand(plugin));
@@ -51,7 +53,7 @@ public class CustomDiscCommand extends CommandAPICommand {
 	}
 	
 	private int onCommandConsole(ConsoleCommandSender executor, CommandArguments arguments) {
-		executor.sendMessage(NamedTextColor.RED + "Only players can use this command : '"+arguments+"'!");
+		executor.sendMessage(Component.text("Only players can use this command : '"+arguments.fullInput()+"'!", NamedTextColor.RED));
 		return 1;
 	}
 
